@@ -1,41 +1,42 @@
 import "@/styles/globals.css";
-import '@rainbow-me/rainbowkit/styles.css';
+import '@solana/wallet-adapter-react-ui/styles.css';
 
-import {
-  getDefaultConfig,
-  RainbowKitProvider,
-} from '@rainbow-me/rainbowkit';
-import { WagmiProvider } from 'wagmi';
-import {
-  sepolia,
-  polygonAmoy,
-  optimismSepolia,
-  arbitrumSepolia,
-  baseSepolia,
-} from 'wagmi/chains';
-import {
-  QueryClientProvider,
-  QueryClient,
-} from "@tanstack/react-query";
+import React, { useMemo } from 'react';
+import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
+import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
+import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
+import { 
+  PhantomWalletAdapter,
+  SolflareWalletAdapter,
+  TorusWalletAdapter,
+  LedgerWalletAdapter
+} from '@solana/wallet-adapter-wallets';
+import { clusterApiUrl } from '@solana/web3.js';
 import { HeroUIProvider } from '@heroui/react'
 import Header from '../components/Header';
 
-// Create a config with your desired chains and projectId
-const config = getDefaultConfig({
-  appName: 'My Web3 App',
-  projectId: 'YOUR_PROJECT_ID', // Get a projectId at https://cloud.walletconnect.com
-  chains: [sepolia, polygonAmoy, optimismSepolia, arbitrumSepolia, baseSepolia],
-  ssr: true, // Enable server-side rendering
-});
-
-// Create a query client
-const queryClient = new QueryClient();
-
 export default function App({ Component, pageProps }) {
+  // Set to devnet as configured in the Solana program
+  const network = WalletAdapterNetwork.Devnet;
+
+  // You can also provide a custom RPC endpoint
+  const endpoint = useMemo(() => clusterApiUrl(network), [network]);
+
+  // Configure wallets - Phantom will be the primary one
+  const wallets = useMemo(
+    () => [
+      new PhantomWalletAdapter(),
+      new SolflareWalletAdapter(),
+      new TorusWalletAdapter(),
+      new LedgerWalletAdapter(),
+    ],
+    []
+  );
+
   return (
-    <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider>
+    <ConnectionProvider endpoint={endpoint}>
+      <WalletProvider wallets={wallets} autoConnect={true}>
+        <WalletModalProvider>
           <HeroUIProvider>
             <div className="flex flex-col min-h-screen">
               <Header />
@@ -44,8 +45,8 @@ export default function App({ Component, pageProps }) {
               </main>
             </div>
           </HeroUIProvider>
-        </RainbowKitProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
   );
 }

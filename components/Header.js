@@ -1,10 +1,16 @@
-import { ConnectButton } from '@rainbow-me/rainbowkit';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useAccount } from 'wagmi';
+import dynamic from 'next/dynamic';
+import { useWallet } from '@solana/wallet-adapter-react';
+
+// Dynamically import wallet button to avoid SSR issues
+const WalletMultiButtonDynamic = dynamic(
+  async () => (await import('@solana/wallet-adapter-react-ui')).WalletMultiButton,
+  { ssr: false }
+);
 
 export default function Header() {
-  const { isConnected } = useAccount();
+  const { connected } = useWallet();
 
   return (
     <div className="w-full relative border-b border-gray-200">
@@ -38,8 +44,8 @@ export default function Header() {
             </div>
           </div>
           
-          <div className={`flex ${isConnected ? 'min-w-fit -mr-16' : 'w-1/5'} justify-end`}>
-            <ConnectButton />
+          <div className={`flex ${connected ? 'min-w-fit -mr-16' : 'w-1/5'} justify-end`}>
+            <WalletMultiButtonDynamic />
           </div>
         </div>
       </div>
