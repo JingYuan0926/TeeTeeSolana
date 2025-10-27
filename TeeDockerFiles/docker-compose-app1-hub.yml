@@ -1,0 +1,23 @@
+  version: '3'
+  services:
+    app1:
+      image: derek2403/app1:latest  # Your Docker Hub image
+      ports:
+        - "5002:5002"
+      environment:
+        - HF_HOME=/app/models
+        - TRANSFORMERS_OFFLINE=0
+        - TOKENIZERS_PARALLELISM=false
+        - NODE2_URL=https://2ac100b57f58fc36993159c1d069cc33b10e8d3f-5001.dstack-prod5.phala.network
+      restart: on-failure:5
+      volumes:
+        - /var/run/tappd.sock:/var/run/tappd.sock
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+        start_period: 180s
+      dns:
+        - 8.8.8.8
+        - 8.8.4.4 
